@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("EDITOR") // ADMIN | EDITOR
+  createdAt DateTime @default(now())
+}
+
+model Property {
+  id             Int             @id @default(autoincrement())
+  title          String
+  address        String
+  addressVisible Boolean         @default(true)
+  zone           String          @default("")
+  city           String          @default("")
+  price          Float
+  currency       String          @default("PEN") // PEN | USD
+  maintenance    Float?
+  deposit        Float?
+  description    String          @default("")
+  rules          String          @default("")
+  services       String          @default("")
+  type           String          @default("APARTMENT") // APARTMENT | HOUSE | ROOM
+  bedrooms       Int             @default(1)
+  bathrooms      Int             @default(1)
+  area           Float?
+  floor          String?
+  parking        Boolean         @default(false)
+  pets           Boolean         @default(false)
+  furnished      Boolean         @default(false)
+  status         String          @default("AVAILABLE") // AVAILABLE | RESERVED | RENTED
+  latitude       Float?
+  longitude      Float?
+  availableFrom  DateTime?
+  availableTo    DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  images         PropertyImage[]
+  leads          Lead[]
+  contracts      Contract[]
+}
+
+model PropertyImage {
+  id         Int      @id @default(autoincrement())
+  propertyId Int
+  url        String
+  order      Int      @default(0)
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
+
+model Lead {
+  id            Int      @id @default(autoincrement())
+  name          String
+  phone         String   @default("")
+  email         String   @default("")
+  message       String   @default("")
+  propertyId    Int?
+  preferredDate DateTime?
+  status        String   @default("NEW") // NEW | CONTACTED | VISITED | CLOSED | DISCARDED
+  notes         String   @default("")
+  createdAt     DateTime @default(now())
+  property      Property? @relation(fields: [propertyId], references: [id], onDelete: SetNull)
+}
+
+model Contract {
+  id          Int      @id @default(autoincrement())
+  propertyId  Int
+  tenantName  String
+  tenantEmail String   @default("")
+  tenantPhone String   @default("")
+  startDate   DateTime
+  endDate     DateTime?
+  amount      Float
+  currency    String   @default("PEN")
+  deposit     Float?
+  documentUrl String?
+  notes       String   @default("")
+  createdAt   DateTime @default(now())
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+}
